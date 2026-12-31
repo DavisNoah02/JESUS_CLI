@@ -103,9 +103,9 @@ h1 em, h2 span { color: var(--muted); font-style: normal; }
 .shortcut kbd, kbd { min-width: 29px; padding: 5px 7px; border: 1px solid #3d3e42; background: #1b1c1f; color: #d7a276; border-radius: 3px; text-align: center; font: 12px ui-monospace, monospace; }
 .site-footer { min-height: 110px; border-top: 1px solid rgba(255,255,255,.07); display: block; padding-top: 55px; padding-bottom: 28px; }
 .footer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); align-items: start; }
-.footer-profile { max-width: none; text-align: center; }
+.footer-profile { width: min(100%, 24rem); text-align: center; }
 .footer-profile-logo { width: 80px; height: 80px; display: grid; place-items: center; margin: 0 auto; overflow: hidden; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--card) 78%, transparent); color: var(--foreground); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent); }
-.footer-profile-logo img { display: block; width: 40px; height: 40px; max-width: calc(100% - 24px); max-height: calc(100% - 24px); object-fit: contain; border-radius: 999px; }
+.footer-profile-image { display: block; width: 48px; height: 48px; max-width: calc(100% - 20px); max-height: calc(100% - 20px); object-fit: contain; border-radius: 999px; }
 .footer-attribution { display: flex; align-items: center; gap: 10px; margin: 22px auto 10px; color: var(--muted); font: 10px "SFMono-Regular", Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; }
 .footer-attribution span:first-child, .footer-attribution span:last-child { height: 1px; flex: 1; background: var(--border); }
 .footer-wordmark { display: block; color: var(--foreground); font: italic 700 clamp(30px, 3vw, 36px) "Iowan Old Style", Baskerville, Georgia, serif; letter-spacing: -.05em; }
@@ -116,40 +116,12 @@ h1 em, h2 span { color: var(--muted); font-style: normal; }
 .footer-label { color: var(--foreground); font: 11px ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; }
 .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 62px; padding-top: 22px; border-top: 1px solid var(--border); color: var(--muted); font: 11px ui-monospace, monospace; }
 .footer-signature { display: inline-flex; align-items: center; gap: 8px; color: var(--foreground); }
-.footer-signature img { width: 24px; height: 24px; object-fit: cover; border-radius: 999px; }
+.footer-signature-image { display: block; width: 24px; height: 24px; object-fit: contain; border-radius: 999px; }
 .cta-section { display: flex; align-items: end; justify-content: space-between; gap: 30px; padding-top: 110px; padding-bottom: 110px; border-top: 1px solid var(--border); }
 .cta-section h2 { margin-top: 18px; font-size: clamp(38px, 5vw, 58px); line-height: 1; letter-spacing: -.06em; }
 .cta-section h2 span { color: var(--muted); }
 .primary-cta { display: inline-flex; align-items: center; gap: 8px; padding: 13px 16px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: #20150e; font-weight: 700; font-size: 13px; transition: transform .2s, filter .2s; }
 .primary-cta:hover { transform: translateY(-2px); filter: brightness(1.08); }
-.faq-launcher { position: fixed; right: 22px; bottom: 22px; z-index: 40; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 9px; padding: 10px 16px 10px 10px; border: 1px solid #efffae; border-radius: 999px; background: linear-gradient(135deg, #e5ff9b, #c8f36a 58%, #b4e84f); color: #18230d; box-shadow: 0 0 0 4px rgba(200,243,106,.12), 0 12px 34px rgba(0,0,0,.3); font: 700 12px "SFMono-Regular", Consolas, monospace; transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s, filter .22s; }
-.faq-launcher::after { position: absolute; inset-block: -40%; left: -55%; z-index: 0; width: 42%; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.62), transparent); content: ""; pointer-events: none; transition: transform .55s cubic-bezier(.2,.8,.2,1); }
-.faq-launcher > span { position: relative; z-index: 1; }
-.faq-launcher:hover { transform: translateY(-4px) scale(1.04); filter: saturate(1.12); box-shadow: 0 0 0 6px rgba(200,243,106,.16), 0 18px 42px rgba(137,190,49,.3); }
-.faq-launcher:hover::after { transform: translateX(360%) skewX(-20deg); }
-.faq-launcher:active { transform: translateY(-1px) scale(.97); }
-.faq-launcher-mark { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid rgba(239,255,174,.48); border-radius: 50%; background: #18230d; color: #d7ff74; font: 700 14px Georgia, serif; transition: transform .22s, background .22s; }
-.faq-launcher:hover .faq-launcher-mark { transform: rotate(10deg) scale(1.08); background: #243716; }
-@keyframes faq-launcher-glow { 0%, 100% { box-shadow: 0 0 0 3px rgba(200,243,106,.1), 0 12px 34px rgba(0,0,0,.3); } 50% { box-shadow: 0 0 0 7px rgba(200,243,106,.035), 0 15px 38px rgba(137,190,49,.2); } }
-@media (prefers-reduced-motion: no-preference) { .faq-launcher:not(:hover):not(:focus-visible) { animation: faq-launcher-glow 3.2s ease-in-out infinite; } }
-.faq-modal-layer { position: fixed; z-index: 60; right: max(22px, env(safe-area-inset-right)); bottom: max(82px, calc(22px + env(safe-area-inset-bottom) + 52px)); width: min(350px, calc(100vw - 32px)); pointer-events: none; }
-.faq-dialog { position: relative; width: 100%; max-height: min(62vh, 520px); margin: 0; padding: 0; overflow: hidden auto; border: 1px solid var(--border); border-radius: 16px; background: color-mix(in srgb, var(--background) 96%, transparent); color: var(--foreground); box-shadow: 0 20px 60px rgba(0,0,0,.38); pointer-events: auto; backdrop-filter: blur(18px); }
-.faq-dialog-content { display: flex; max-height: min(62vh, 520px); flex-direction: column; padding: 19px; }
-.faq-dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
-.faq-dialog-heading h2 { max-width: 430px; margin-top: 12px; color: var(--foreground); font: 650 clamp(28px, 5vw, 38px)/1.05 "Iowan Old Style", Baskerville, Georgia, serif; letter-spacing: -.045em; }
-.faq-dialog-close { flex: 0 0 auto; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--foreground); }
-.faq-dialog-close:hover { border-color: var(--accent); color: var(--accent); }
-.faq-dialog-intro { margin: 12px 0 18px; color: var(--muted); font-size: 13px; }
-.faq-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
-.faq-item { padding: 14px 0; border-top: 1px solid var(--border); }
-.faq-item summary { position: relative; display: flex; align-items: center; gap: 9px; padding-right: 28px; color: var(--foreground); cursor: pointer; font-size: 14px; font-weight: 650; list-style: none; transition: color .2s, transform .2s; }
-.faq-item summary svg { color: var(--sky); transition: transform .2s, color .2s; }.faq-item summary:hover { color: var(--sky); transform: translateX(3px); }.faq-item summary:hover svg { color: var(--accent); transform: rotate(-8deg) scale(1.12); }
-.faq-item summary::-webkit-details-marker { display: none; }
-.faq-item summary::after { position: absolute; top: -2px; right: 2px; color: var(--accent); content: "+"; font: 22px/1 ui-monospace, monospace; }
-.faq-item[open] summary::after { content: "\2212"; }
-.faq-item p { margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.6; }
-.faq-item code { display: block; margin-top: 10px; padding: 9px 11px; overflow-wrap: anywhere; border: 1px solid var(--border); border-radius: 8px; background: color-mix(in srgb, var(--card) 82%, transparent); color: var(--sky); font: 11px/1.5 "SFMono-Regular", Consolas, monospace; }
-@keyframes faq-modal-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .toast-region { position: fixed; z-index: 50; right: 22px; bottom: 22px; display: grid; gap: 8px; width: min(360px, calc(100vw - 36px)); }
 .toast { display: flex; align-items: center; gap: 9px; padding: 12px 13px; border: 1px solid var(--border); border-radius: 9px; background: var(--card); color: var(--foreground); box-shadow: 0 16px 45px rgba(0,0,0,.28); font-size: 13px; animation: toast-in .22s ease-out both; }
 .toast > svg { color: #75bf69; }
@@ -182,7 +154,6 @@ h1 em, h2 span { color: var(--muted); font-style: normal; }
   .dock-theme { width: 28px; height: 28px; }
   h1 { font-size: 48px; }
   .hero { padding-top: 55px; padding-bottom: 70px; }.install-command { align-items: flex-start; flex-direction: column; padding: 15px; }.install-command button { align-self: flex-end; }
-  .faq-launcher { right: 16px; bottom: 16px; }.faq-modal-layer { right: 16px; bottom: 75px; width: min(330px, calc(100vw - 32px)); }.faq-dialog-content { padding: 17px; }
   .features-grid, .facts-grid, .shortcut-grid { grid-template-columns: 1fr; }.feature-section, .facts-section, .themes-section, .shortcuts-section { padding-top: 80px; padding-bottom: 80px; }
   .section-heading { display: block; }.section-heading p { margin-top: 18px; }.theme-picker { flex-wrap: wrap; }.theme-preview { padding: 17px; }.preview-body { grid-template-columns: 1fr; }.preview-body aside { display: none; }
   .site-footer { padding-top: 30px; padding-bottom: 30px; }.footer-grid { grid-template-columns: 1fr 1fr; gap: 36px 24px; }.footer-profile { grid-column: 1 / -1; justify-self: center; }.footer-links { grid-column: 1 / -1; }.footer-bottom { flex-direction: column; gap: 9px; margin-top: 35px; }.cta-section { padding-top: 80px; padding-bottom: 80px; }.primary-cta { margin-top: 28px; }
@@ -217,8 +188,7 @@ h1 em, h2 span { color: var(--muted); font-style: normal; }
   --grid: rgba(23, 125, 169, .075);
   color-scheme: light;
 }
-.site-shell > *:not(.perspective-grid):not(.faq-launcher) { position: relative; z-index: 1; }
-.site-shell > .faq-launcher { position: fixed; right: max(22px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); z-index: 40; }
+.site-shell > *:not(.perspective-grid) { position: relative; z-index: 1; }
 .perspective-grid { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 50% 38%, rgba(105, 199, 237, .11), transparent 42%); }
 .perspective-grid-floor { position: absolute; top: 34%; left: -25%; width: 150%; height: 90%; transform: perspective(260px) rotateX(61deg); transform-origin: 50% 0; background-image: linear-gradient(rgba(105, 199, 237, .13) 1px, transparent 1px), linear-gradient(90deg, rgba(105, 199, 237, .11) 1px, transparent 1px); background-size: 100% 43px, 76px 100%; mask-image: linear-gradient(to bottom, transparent 0%, #000 13%, #000 80%, transparent 100%); animation: perspective-grid-drift 12s linear infinite; }
 .perspective-grid-horizon { position: absolute; top: 34%; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(105, 199, 237, .32), rgba(255, 128, 109, .22), transparent); box-shadow: 0 0 38px 13px rgba(105, 199, 237, .08); }
@@ -319,11 +289,11 @@ h1 em, h2 span { color: var(--muted); font-style: normal; }
   --action-lime-bright: #e5ff9b;
   --action-ink: #18230d;
 }
-.site-shell button:not(.faq-launcher) {
+.site-shell button {
   transition: color .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease, filter .2s ease;
 }
-.site-shell button:not(.faq-launcher):hover:not(:disabled) { transform: translateY(-2px); }
-.site-shell button:not(.faq-launcher):active { transform: translateY(0) scale(.97); }
+.site-shell button:hover:not(:disabled) { transform: translateY(-2px); }
+.site-shell button:active { transform: translateY(0) scale(.97); }
 .site-shell button:focus-visible { outline-color: var(--action-lime-bright); }
 .site-shell .dock-install,
 .site-shell .primary-cta,
@@ -337,13 +307,11 @@ h1 em, h2 span { color: var(--muted); font-style: normal; }
 .site-shell .dock-install:hover,
 .site-shell .primary-cta:hover { color: var(--action-ink); filter: brightness(1.06); box-shadow: 0 8px 25px rgba(137,190,49,.32); }
 .site-shell .dock-theme,
-.site-shell .faq-dialog-close,
 .site-shell .toast button {
   border: 1px solid color-mix(in srgb, var(--action-lime) 65%, var(--border));
   color: var(--action-lime-bright);
 }
 .site-shell .dock-theme:hover,
-.site-shell .faq-dialog-close:hover,
 .site-shell .toast button:hover {
   border-color: var(--action-lime-bright);
   background: var(--action-lime);
@@ -371,16 +339,6 @@ h1 em, h2 span { color: var(--muted); font-style: normal; }
   background: var(--action-lime);
   color: var(--action-ink);
 }
-.site-shell .faq-dialog-close { background: color-mix(in srgb, var(--card) 86%, transparent); }
-.site-shell .faq-dialog-close:hover { background: var(--action-lime); }
-.site-shell .faq-launcher {
-  border-color: var(--action-lime-bright);
-  background: linear-gradient(135deg, var(--action-lime-bright), var(--action-lime) 58%, #b4e84f);
-  color: var(--action-ink);
-}
-.site-shell .faq-launcher-mark { color: var(--action-lime-bright); }
-.faq-launcher-icon { position: relative; z-index: 1; transition: transform .25s ease, color .25s ease; }
-.faq-launcher:hover .faq-launcher-icon { transform: rotate(12deg) scale(1.12); color: #18230d; }
 .site-shell .feature-icon { color: var(--sky); }
 .site-shell.light .dock-theme { border-color: #b9d2e0; background: #ffffff; color: #177da9; box-shadow: 0 5px 18px rgba(23, 125, 169, .12); }
 .site-shell.light .dock-theme:hover { border-color: #d9554d; background: #fff4f2; color: #bb3f3d; box-shadow: 0 8px 22px rgba(217, 85, 77, .18); }

@@ -8,7 +8,7 @@ export function Footer() {
   return <footer className="site-footer section-wrap">
     <div className="footer-grid">
       <div className="footer-profile">
-        <a href="#top" className="footer-profile-logo" aria-label="jesuschrist home"><Image src="/profile.png" alt="Noah" width={40} height={40} /></a>
+    
         <div className="footer-attribution" aria-hidden="true"><span /><span>Crafted by Noah</span><span /></div>
         <a href="#top" className="footer-wordmark">jesuschrist</a>
         <p>Scripture in your terminal — built for quiet focus and developer productivity.</p>
@@ -19,6 +19,6 @@ export function Footer() {
         <nav aria-label="Open source links"><span className="footer-label">Open source</span><a href={repoUrl} target="_blank" rel="noreferrer"><Github size={13} /> GitHub</a><a href={`${repoUrl}/issues`} target="_blank" rel="noreferrer">Issues <ArrowUpRight size={12} /></a></nav>
       </div>
     </div>
-    <div className="footer-bottom"><a href="#top" className="footer-signature"><Image src="/profile.png" alt="Noah" width={24} height={24} /><span>Crafted by Noah</span></a><span>© {currentYear} jesuschrist contributors · MIT License</span><span>Built for God&apos;s glory</span></div>
+    <div className="footer-bottom"><a href="https://noahdave-com.vercel.app" className="footer-signature" target="_blank" rel="noreferrer" aria-label="Visit Noah Dave&apos;s portfolio"><Image className="footer-signature-image" src="/profile.png" alt="Noah" width={24} height={24} /><span>Noah Dave</span><ArrowUpRight size={12} aria-hidden="true" /></a><span>© {currentYear} jesuschrist contributors · MIT License</span><span>Built for God&apos;s glory</span></div>
   </footer>;
 }

@@ -10,7 +10,7 @@ const items = [
   { label: "Features", href: "#features" },
   { label: "Themes", href: "#themes" },
   { label: "Commands", href: "#commands" },
-  { label: "Docs", href: ` `   },
+  { label: "Docs", href: `${repoUrl}/tree/main/docs` },
 ];
 
 function DockItem({ label, href, active, onSelect }: { label: string; href: string; active: boolean; onSelect: (event: MouseEvent<HTMLAnchorElement>) => void }) {
@@ -32,18 +32,20 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { colorMode, toggleColorMode } = useTheme();
   const previousScrollY = useRef(0);
+  const scrollDelta = useRef(0);
 
   useEffect(() => {
     const onScroll = () => {
       const currentScrollY = window.scrollY;
       const direction = currentScrollY - previousScrollY.current;
       setScrolled(currentScrollY > 24);
+      scrollDelta.current += direction;
       if (currentScrollY <= 48 || document.activeElement?.closest(".floating-dock")) {
         setHidden(false);
-      } else if (direction > 0) {
-        setHidden(true);
-      } else if (direction < 0) {
-        setHidden(false);
+        scrollDelta.current = 0;
+      } else if (Math.abs(scrollDelta.current) >= 10) {
+        setHidden(scrollDelta.current > 0);
+        scrollDelta.current = 0;
       }
       previousScrollY.current = currentScrollY;
       const sections = items.filter((item) => item.href.startsWith("#")).map((item) => document.querySelector(item.href)).filter(Boolean) as Element[];
