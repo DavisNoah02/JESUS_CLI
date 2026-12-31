@@ -30,5 +30,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     downloadUrl: "https://www.npmjs.com/package/jesuschrist",
   };
 
-  return <html lang="en"><body>{children}<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} /></body></html>;
+  return <html lang="en" data-theme="dark" suppressHydrationWarning><body>{children}<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} /></body></html>;
 }

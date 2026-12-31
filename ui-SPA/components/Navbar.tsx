@@ -39,12 +39,11 @@ export function Navbar() {
       const currentScrollY = window.scrollY;
       const direction = currentScrollY - previousScrollY.current;
       setScrolled(currentScrollY > 24);
-      scrollDelta.current += direction;
       if (currentScrollY <= 48 || document.activeElement?.closest(".floating-dock")) {
         setHidden(false);
         scrollDelta.current = 0;
-      } else if (Math.abs(scrollDelta.current) >= 10) {
-        setHidden(scrollDelta.current > 0);
+      } else if (direction !== 0) {
+        setHidden(direction > 0);
         scrollDelta.current = 0;
       }
       previousScrollY.current = currentScrollY;
@@ -78,7 +77,7 @@ export function Navbar() {
   return <motion.nav className={`floating-dock ${scrolled ? "is-scrolled" : ""} ${navHidden ? "is-hidden" : ""} ${menuOpen ? "is-menu-open" : ""}`} aria-label="Primary navigation" aria-hidden={navHidden} inert={navHidden} initial={{ opacity: 0, y: -20, scale: .96 }} animate={{ opacity: navHidden ? 0 : 1, y: navHidden ? -110 : 0, scale: navHidden ? .96 : 1 }} transition={{ duration: .3, ease: "easeOut" }}>
     <a href="#top" className="dock-brand" aria-label="jesuschrist home"><span className="brand-mark"><Terminal size={16} /></span><span className="dock-brand-name">jesuschrist</span></a>
     <div className="dock-links">{items.map((item) => <DockItem key={item.label} label={item.label} href={item.href} active={active === item.href.slice(1)} onSelect={select} />)}</div>
-    <div className="dock-actions"><a className="dock-install" href="https://www.npmjs.com/package/jesuschrist" target="_blank" rel="noreferrer">Install</a><button className="dock-theme" type="button" aria-label={`Switch to ${colorMode === "dark" ? "light" : "dark"} mode`} onClick={toggleColorMode}>{colorMode === "dark" ? <Sun size={16} /> : <Moon size={16} />}</button><button className="mobile-nav-toggle" type="button" aria-expanded={menuOpen} aria-controls="mobile-navigation" aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen((current) => !current)}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button></div>
+    <div className="dock-actions"><a className="dock-install" href="https://www.npmjs.com/package/jesuschrist" target="_blank" rel="noreferrer">Install</a><button className="dock-theme" type="button" aria-label={`Switch to ${colorMode === "dark" ? "light" : "dark"} mode`} onClick={toggleColorMode}>{colorMode === "dark" ? <Sun size={16} /> : <Moon size={16} />}</button><button className="mobile-nav-toggle" type="button" aria-expanded={menuOpen} aria-controls="mobile-navigation" aria-label="Toggle navigation" onClick={() => setMenuOpen((current) => !current)}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button></div>
     <AnimatePresence>{menuOpen ? <motion.div id="mobile-navigation" className="mobile-nav-panel" initial={{ opacity: 0, y: -8, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: .98 }} transition={{ duration: .2, ease: "easeOut" }}><div className="mobile-nav-links">{items.map((item, index) => <motion.a key={item.label} href={item.href} className={active === item.href.slice(1) ? "is-active" : ""} onClick={select} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * .04 }}>{item.label}<ArrowUpRight size={15} /></motion.a>)}</div><a className="mobile-nav-install" href="https://www.npmjs.com/package/jesuschrist" target="_blank" rel="noreferrer">Install jesuschrist <ArrowUpRight size={15} /></a></motion.div> : null}</AnimatePresence>
   </motion.nav>;
 }
