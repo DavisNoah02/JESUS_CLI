@@ -3,9 +3,12 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://jesus.io"),
-  title: "jesuschrist-cli — Scripture in your terminal",
-  description: "A fast, keyboard-first Bible terminal experience for Node.js developers.",
+  title: { default: "jesuschrist — Scripture in your terminal", template: "%s · jesuschrist" },
+  description: "A fast, keyboard-first Bible CLI and terminal interface for Node.js developers.",
+  keywords: ["Bible CLI", "Node.js", "Scripture", "KJV", "terminal Bible"],
   alternates: { canonical: "https://jesus.io" },
+  openGraph: { title: "jesuschrist — Scripture in your terminal", description: "Read, search, and navigate Scripture from your terminal.", url: "https://jesus.io", siteName: "jesuschrist", type: "website" },
+  twitter: { card: "summary_large_image", title: "jesuschrist — Scripture in your terminal", description: "A fast, keyboard-first Bible CLI for Node.js developers." },
 };
 
 export const viewport: Viewport = {
