@@ -10,7 +10,7 @@ import globals from "globals";
  */
 export default [
   {
-    ignores: ["node_modules/**", "coverage/**", "ui-SPA/**"],
+    ignores: ["node_modules/**", "coverage/**", "**/.next/**", "**/out/**", "ui-SPA/**"],
   },
   js.configs.recommended,
   {

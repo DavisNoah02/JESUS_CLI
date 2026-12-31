@@ -11,7 +11,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("jesuschrist-color-mode");
-    if (saved === "light" || saved === "dark") setColorMode(saved);
+    const initialMode = saved === "light" || saved === "dark" ? saved : "dark";
+    setColorMode(initialMode);
+    document.documentElement.dataset.theme = initialMode;
   }, []);
 
   useEffect(() => {
