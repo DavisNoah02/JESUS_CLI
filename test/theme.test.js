@@ -18,16 +18,16 @@ test("shouldUseColor returns false for non-TTY streams and dumb terminals", () =
 test("paint leaves output plain when disabled and wraps in ANSI codes when enabled", () => {
   const text = "John 3:16";
   assert.equal(paint(text, "ref", { enabled: false }), text);
-  assert.match(paint(text, "ref", { enabled: true }), /^\u001b\[36;1mJohn 3:16\u001b\[0m$/);
+  assert.match(paint(text, "ref", { enabled: true }), /^\u001b\[38;5;117mJohn 3:16\u001b\[0m$/);
 });
 
 test("unknown styles and themes fall back safely", () => {
   assert.equal(paint("x", "nope", { enabled: true }), "x");
-  assert.equal(paint("x", "ref", { enabled: true, theme: "Nope" }), "\u001b[36;1mx\u001b[0m");
+  assert.equal(paint("x", "ref", { enabled: true, theme: "Nope" }), "\u001b[38;5;117mx\u001b[0m");
 });
 
 test("palette() falls back to Slate and Midnight differs", () => {
-  assert.equal(palette("Slate").ref, "36;1");
-  assert.equal(palette("Midnight").ref, "35;1");
+  assert.equal(palette("Slate").ref, "38;5;117");
+  assert.equal(palette("Midnight").ref, "38;5;153;1");
   assert.equal(palette("Unknown"), palette("Slate"));
 });
