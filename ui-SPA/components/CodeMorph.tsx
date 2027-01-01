@@ -1,76 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import kjvData from "../../data/kjv.json";
+import {
+  completeTerminalInput,
+  createTerminalState,
+  getPromptParts,
+  runTerminalCommand,
+  type TerminalLine,
+  type TerminalState,
+} from "../lib/virtual-terminal";
 
 type TokenKind = "command" | "flag" | "string" | "reference" | "comment" | "plain";
 type Token = { value: string; kind: TokenKind };
 type Snippet = { label: string; language: string; lines: string[] };
-type KJVBook = { book: string; chapters: { chapter: string; verses: { verse: string; text: string }[] }[] };
-type TerminalEntry = { command: string; output: string[] };
-
-const bible = kjvData as KJVBook[];
-const bookNames = bible.map((book) => book.book);
-const aliases: Record<string, string> = { psalm: "Psalms", ps: "Psalms", jn: "John", joh: "John", rev: "Revelation", gen: "Genesis", mt: "Matthew", mk: "Mark", lk: "Luke", rom: "Romans" };
-const commandNames = ["read", "search", "random", "today", "books", "config", "start"];
-
-function findBook(value: string) {
-  const wanted = value.toLowerCase().replace(/[.']/g, "").replace(/\s+/g, " ").trim();
-  return bookNames.find((name) => name.toLowerCase() === (aliases[wanted] ?? wanted).toLowerCase()) ?? null;
-}
-
-function findReference(value: string) {
-  const match = value.trim().match(/^(.+?)\s+(\d+)(?::(\d+)(?:-(\d+))?)?$/);
-  if (!match) return null;
-  const book = findBook(match[1]);
-  if (!book) return null;
-  return { book, chapter: Number(match[2]), verse: match[3] ? Number(match[3]) : null, end: match[4] ? Number(match[4]) : null };
-}
-
-function runBibleCommand(raw: string): string[] {
-  const parts = raw.match(/(?:[^\s"]+|"[^"]*")+/g)?.map((part) => part.replace(/^"|"$/g, "")) ?? [];
-  const executable = parts[0] === "npx" ? parts[1] : parts[0];
-  const commandIndex = executable === "jesus" || executable === "jesuschrist" ? 1 : 0;
-  const command = parts[commandIndex];
-  const args = parts.slice(commandIndex + 1);
-  if (!command) return ["Usage: jesuschrist <command> [<reference>]", "Try: jesus read John 3:16"];
-  if (command === "--help" || command === "help") return ["Commands: read, search, random, today, books, config, start", "Use: jesus read \"John 3:16\""];
-  if (command === "--version" || command === "version") return ["jesuschrist 0.1.1"];
-  if (!commandNames.includes(command)) return [`Unknown command: ${command}`, "Run jesus --help to see available commands."];
-  if (command === "start") return ["The TUI requires an interactive terminal.", "Use `jesus read <reference>` for plain output."];
-  if (command === "books") return ["66 books available", ...bookNames.map((name, index) => `${String(index + 1).padStart(2, " ")}. ${name}`)];
-  if (command === "config") {
-    if (args[0] === "get" && args[1] === "theme") return ["Slate"];
-    if (args[0] === "get" && args[1] === "translation") return ["KJV"];
-    if (args[0] === "set" && args[1] && args[2]) return [`${args[1]} = ${args.slice(2).join(" ")}`];
-    return ["translation = KJV", "theme = Slate"];
-  }
-  if (command === "today") return ["Psalm 119:105 - Thy word is a lamp unto my feet, and a light unto my path. (KJV)"];
-  if (command === "random") {
-    const randomBook = bible[Math.floor(Math.random() * bible.length)];
-    const randomChapter = randomBook.chapters[Math.floor(Math.random() * randomBook.chapters.length)];
-    const randomVerse = randomChapter.verses[Math.floor(Math.random() * randomChapter.verses.length)];
-    return [`${randomBook.book} ${randomChapter.chapter}:${randomVerse.verse} - ${randomVerse.text} (KJV)`];
-  }
-  if (command === "search") {
-    const query = args.join(" ").toLowerCase();
-    if (!query) return ["Usage: jesuschrist search <query>"];
-    const results: string[] = [];
-    for (const book of bible) for (const chapter of book.chapters) for (const verse of chapter.verses) {
-      if (verse.text.toLowerCase().includes(query)) results.push(`${book.book} ${chapter.chapter}:${verse.verse} - ${verse.text}`);
-      if (results.length === 3) break;
-      }
-    return results.length ? results : [`No results for "${args.join(" ")}"`];
-  }
-  const reference = findReference(args.join(" "));
-  if (!reference) return [`Usage: jesuschrist read <reference>`, `Example: jesus read "John 3:16"`];
-  const book = bible.find((entry) => entry.book === reference.book);
-  const chapter = book?.chapters.find((entry) => Number(entry.chapter) === reference.chapter);
-  if (!chapter) return [`${reference.book} has no chapter ${reference.chapter}`];
-  const verses = chapter.verses.filter((verse) => reference.verse === null || (Number(verse.verse) >= reference.verse && Number(verse.verse) <= (reference.end ?? reference.verse)));
-  return verses.length ? verses.map((verse) => `${reference.book} ${chapter.chapter}:${verse.verse} - ${verse.text} (KJV)`) : [`${reference.book} ${chapter.chapter} has no matching verse`];
-}
+type HistoryEntry = { id: number; path: string; command: string; lines: TerminalLine[] };
 
 const snippets: Snippet[] = [
   {
@@ -106,11 +50,19 @@ export function CodeMorph() {
   const [snippetIndex, setSnippetIndex] = useState(0);
   const [visibleTokens, setVisibleTokens] = useState(Number.MAX_SAFE_INTEGER);
   const [showInteractive, setShowInteractive] = useState(false);
-  const [command, setCommand] = useState("");
-  const [history, setHistory] = useState<TerminalEntry[]>([]);
+  const [terminalState, setTerminalState] = useState<TerminalState>(() => createTerminalState());
+  const [entries, setEntries] = useState<HistoryEntry[]>([]);
+  const [showIntro, setShowIntro] = useState(true);
+  const [input, setInput] = useState("");
+  const [commandHistory, setCommandHistory] = useState<string[]>([]);
+  const [historyIndex, setHistoryIndex] = useState<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const nextIdRef = useRef(0);
   const snippet = snippets[snippetIndex];
   const tokenLines = useMemo(() => snippet.lines.map(tokenize), [snippet]);
   const tokenCount = tokenLines.reduce((count, line) => count + line.length, 0);
+  const prompt = getPromptParts(terminalState);
 
   useEffect(() => {
     const cycle = window.setInterval(() => setSnippetIndex((current) => (current + 1) % snippets.length), 6200);
@@ -128,14 +80,87 @@ export function CodeMorph() {
     return () => window.clearInterval(reveal);
   }, [snippetIndex, tokenCount]);
 
-  let tokenOffset = 0;
+  useEffect(() => {
+    if (!showInteractive) return;
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 60);
+    return () => window.clearTimeout(timer);
+  }, [showInteractive]);
+
+  useEffect(() => {
+    if (!showInteractive) return;
+    const node = scrollRef.current;
+    if (!node) return;
+    const frame = requestAnimationFrame(() => {
+      node.scrollTo({ top: node.scrollHeight, behavior: "smooth" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [entries, showInteractive]);
+
   function runCommand(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextCommand = command.trim();
+    const nextCommand = input.trim();
     if (!nextCommand) return;
-    setHistory((current) => [...current.slice(-3), { command: nextCommand, output: runBibleCommand(nextCommand) }]);
-    setCommand("");
+    const currentPrompt = getPromptParts(terminalState);
+    const result = runTerminalCommand(nextCommand, terminalState, commandHistory);
+    setTerminalState(result.state);
+    if (result.clear) {
+      setEntries([]);
+      setShowIntro(false);
+    } else {
+      const entry: HistoryEntry = {
+        id: nextIdRef.current++,
+        path: currentPrompt.path,
+        command: nextCommand,
+        lines: result.lines,
+      };
+      setEntries((current) => [...current.slice(-199), entry]);
+    }
+    setCommandHistory((current) => [...current, nextCommand]);
+    setInput("");
+    setHistoryIndex(null);
   }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowUp") {
+      if (commandHistory.length === 0) return;
+      event.preventDefault();
+      const nextIndex = historyIndex === null ? commandHistory.length - 1 : Math.max(0, historyIndex - 1);
+      setHistoryIndex(nextIndex);
+      setInput(commandHistory[nextIndex]);
+      return;
+    }
+    if (event.key === "ArrowDown") {
+      if (historyIndex === null) return;
+      event.preventDefault();
+      if (historyIndex >= commandHistory.length - 1) {
+        setHistoryIndex(null);
+        setInput("");
+      } else {
+        const nextIndex = historyIndex + 1;
+        setHistoryIndex(nextIndex);
+        setInput(commandHistory[nextIndex]);
+      }
+      return;
+    }
+    if (event.key === "Tab") {
+      event.preventDefault();
+      setInput(completeTerminalInput(input, terminalState));
+      return;
+    }
+    if (event.ctrlKey && event.key.toLowerCase() === "l") {
+      event.preventDefault();
+      setEntries([]);
+      setShowIntro(false);
+      return;
+    }
+    if (event.ctrlKey && event.key.toLowerCase() === "c") {
+      event.preventDefault();
+      setInput("");
+      setHistoryIndex(null);
+    }
+  }
+
+  let tokenOffset = 0;
 
   return <div className="code-morph-wrap">
     <div className="code-morph-window" aria-label="jesuschrist terminal code preview">
@@ -156,13 +181,45 @@ export function CodeMorph() {
       })}</pre>
       <div className="code-morph-footer"><span><i /> morphing scripture</span><button type="button" className="code-morph-try" onClick={() => setShowInteractive((current) => !current)}>{showInteractive ? "Hide live terminal" : "Try now"} <ArrowUpRight size={13} aria-hidden="true" /></button></div>
     </div>
-    {showInteractive ? <div className="code-morph-window code-morph-live" aria-label="Interactive jesuschrist terminal">
-      <div className="code-morph-bar"><span className="window-dot red" /><span className="window-dot yellow" /><span className="window-dot green" /><span className="code-morph-title">jesuschrist — live terminal</span><span className="code-morph-status"><span /> READY</span></div>
-      <div className="code-morph-toolbar"><span>~/scripture</span><span>interactive mode</span></div>
-      <div className="code-morph-live-body">
-        <div className="code-morph-live-copy">Type a command and explore the Bible CLI.</div>
-        <div className="code-morph-history">{history.length === 0 ? <span className="code-morph-hint">Type `jesus --help` to see commands.</span> : history.map((item, index) => <div className="code-morph-entry" key={`${item.command}-${index}`}><span className="code-token-command">$ {item.command}</span>{item.output.map((line, lineIndex) => <div className="code-morph-result" key={`${line}-${lineIndex}`}>{line}</div>)}</div>)}</div>
-        <form className="code-morph-input" onSubmit={runCommand}><span>$</span><input value={command} onChange={(event) => setCommand(event.target.value)} aria-label="Type a Bible CLI command" placeholder="jesus read John 3:16" autoComplete="off" /><button type="submit">Run</button></form>
+    {showInteractive ? <div className="code-morph-window code-morph-live" aria-label="Interactive Linux web terminal">
+      <div className="code-morph-bar">
+        <span className="window-dot red" /><span className="window-dot yellow" /><span className="window-dot green" />
+        <span className="code-morph-title">dev@jesuschrist: {prompt.path} — linux web terminal</span>
+        <span className="code-morph-status"><span /> {terminalState.installed ? "INSTALLED" : "READY"}</span>
+      </div>
+      <div className="code-morph-toolbar"><span>dev@jesuschrist</span><span>browser-simulated bash</span></div>
+      <div className="code-morph-live-body web-terminal" onClick={() => { if (!window.getSelection()?.toString()) inputRef.current?.focus(); }}>
+        <div ref={scrollRef} className="web-terminal-scroll" role="log" aria-live="polite" aria-label="Terminal output">
+          {showIntro ? <div className="web-terminal-intro">
+            <div className="web-terminal-line">Jesus Web Linux 6.8 LTS (tty1)</div>
+            <div className="web-terminal-line is-muted">Browser-simulated Linux terminal — not a real shell.</div>
+            <div className="web-terminal-line">Type <span className="web-terminal-code">help</span> for Linux commands. Start with:</div>
+            <div className="web-terminal-line is-info"><span className="web-terminal-code">npm install -g jesuschrist</span></div>
+          </div> : null}
+          {entries.map((entry) => <div className="web-terminal-entry" key={entry.id}>
+            <div className="web-terminal-command">
+              <span className="web-terminal-user">{prompt.userHost}</span>:<span className="web-terminal-path">{entry.path}</span><span className="web-terminal-dollar">$</span> {entry.command}
+            </div>
+            {entry.lines.map((output, index) => <div key={`${entry.id}-${index}`} className={`web-terminal-line is-${output.kind}`}>{output.text || " "}</div>)}
+          </div>)}
+        </div>
+        <form className="web-terminal-form" onSubmit={runCommand}>
+          <span className="web-terminal-prompt">
+            <span className="web-terminal-user">{prompt.userHost}</span>:<span className="web-terminal-path">{prompt.path}</span><span className="web-terminal-dollar">$</span>
+          </span>
+          <input
+            ref={inputRef}
+            value={input}
+            onChange={(event) => { setInput(event.target.value); setHistoryIndex(null); }}
+            onKeyDown={handleKeyDown}
+            aria-label="Linux terminal command"
+            placeholder="npm install -g jesuschrist"
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+          />
+        </form>
       </div>
     </div> : null}
   </div>;

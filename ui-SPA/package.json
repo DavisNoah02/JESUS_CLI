@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "knowledge:build": "node scripts/build-knowledge.mjs",
+    "predev": "npm run knowledge:build",
     "dev": "next dev",
+    "prebuild": "npm run knowledge:build",
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
