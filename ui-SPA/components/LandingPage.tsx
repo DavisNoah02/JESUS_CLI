@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowUpRight, BookOpen, Check, Clipboard, Download, Heart, Keyboard, Languages, Palette, Search, Zap } from "lucide-react";
 import { CodeMorph } from "./CodeMorph";
 import { CipherReveal } from "./CipherReveal";
@@ -34,24 +34,8 @@ function LandingContent() {
   const [method, setMethod] = useState<keyof typeof installMethods>("npm");
   const [theme, setTheme] = useState<keyof typeof themes>("Slate");
   const [copied, setCopied] = useState(false);
-  const [faqOpen, setFaqOpen] = useState(false);
-  const faqLauncherRef = useRef<HTMLButtonElement>(null);
   const { success } = useToast();
   const { colorMode } = useTheme();
-
-  function closeFaq() {
-    setFaqOpen(false);
-    window.requestAnimationFrame(() => faqLauncherRef.current?.focus());
-  }
-
-  useEffect(() => {
-    if (!faqOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeFaq();
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [faqOpen]);
 
   async function copyInstall() {
     try {
@@ -90,17 +74,6 @@ function LandingContent() {
 
   return <main className={`site-shell ${colorMode}`}>
     <PerspectiveGrid /><Navbar />
-    <button ref={faqLauncherRef} type="button" className="faq-launcher" aria-haspopup="dialog" aria-expanded={faqOpen} onClick={() => setFaqOpen(true)}>Quick answers</button>
-    <AnimatePresence>
-      {faqOpen ? <motion.div className="faq-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) closeFaq(); }}>
-        <motion.div role="dialog" aria-modal="true" aria-label="A few things you might be wondering." className="faq-dialog" initial={{ opacity: 0, y: 12, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: .98 }}>
-          <div className="faq-heading"><span className="section-kicker">QUICK START</span><button type="button" aria-label="Close quick answers" onClick={closeFaq}>Close</button></div>
-          <h2>A few things you might be wondering.</h2>
-          <code>jesuschrist read "Psalm 23:1-6"</code>
-          <p>Read a passage, search scripture, and move through chapters directly from your terminal.</p>
-        </motion.div>
-      </motion.div> : null}
-    </AnimatePresence>
     <motion.section id="top" className="hero section-wrap" initial="hidden" animate="visible" variants={reveal} transition={{ duration: .65, ease: "easeOut" }}>
       <div className="hero-copy"><div className="eyebrow"><span className="pulse-dot" /> Built with Node.js <span className="dot-separator">•</span> Scripture in your flow</div><h1>Read Scripture<br /><em><CipherReveal text={"right in your ter-\nminal."} /></em></h1><p className="hero-subtitle">A fast, keyboard-first Bible CLI and terminal interface for developers. Read passages, search Scripture, navigate chapters, and stay focused.</p><div className="install-card"><div className="install-tabs" role="tablist" aria-label="Install method">{(Object.keys(installMethods) as Array<keyof typeof installMethods>).map((key) => <button id={`tab-${key}`} role="tab" aria-selected={method === key} aria-controls="install-command" key={key} className={method === key ? "active" : ""} onClick={() => { setMethod(key); setCopied(false); }}>{key}</button>)}</div><div id="install-command" className="install-command"><span><span className="prompt-symbol">$</span> {installMethods[method]}</span><button onClick={copyInstall} aria-label="Copy install command">{copied ? <><Check size={16} /> Copied</> : <><Clipboard size={16} /> Copy</>}</button></div></div><div className="hero-meta"><span><Download size={14} /> Node.js 22+</span><span><Heart size={14} /> Open source</span><span>Offline KJV</span></div></div>
       <CodeMorph />

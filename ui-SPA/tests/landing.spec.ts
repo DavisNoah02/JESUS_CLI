@@ -4,19 +4,6 @@ test("landing page exposes the primary product path", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Read Scripture/i })).toBeVisible();
   await expect(page.getByText("npm install -g jesuschrist")).toBeVisible();
-  const faqLauncher = page.getByRole("button", { name: "Quick answers" });
-  await expect(faqLauncher).toBeVisible();
-  await faqLauncher.click();
-  const faqDialog = page.getByRole("dialog", { name: "A few things you might be wondering." });
-  await expect(faqDialog).toBeVisible();
-  await expect(faqDialog.getByText('jesuschrist read "Psalm 23:1-6"')).toBeVisible();
-  await faqDialog.getByRole("button", { name: "Close quick answers" }).click();
-  await expect(faqDialog).not.toBeVisible();
-  await expect(faqLauncher).toBeFocused();
-
-  await faqLauncher.click();
-  await page.keyboard.press("Escape");
-  await expect(faqDialog).not.toBeVisible();
   await expect(page.getByRole("link", { name: /GitHub/i })).toHaveAttribute("href", /github\.com/);
 });
 

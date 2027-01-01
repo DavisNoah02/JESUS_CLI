@@ -11,7 +11,7 @@ export function Footer() {
     
         <div className="footer-attribution" aria-hidden="true"><span /><span>Crafted by Noah</span><span /></div>
         <a href="#top" className="footer-wordmark">jesuschrist</a>
-        <p>Scripture in your terminal — built for quiet focus and developer productivity.</p>
+        <p>Scripture in your terminal ,built for quiet focus and developer productivity.</p>
       </div>
       <div className="footer-links">
         <nav aria-label="Product links"><span className="footer-label">Product</span><a href="#commands">Commands</a><a href="#themes">Themes</a></nav>

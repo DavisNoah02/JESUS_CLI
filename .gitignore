@@ -1,5 +1,6 @@
 node_modules/
 .next/
+ui-SPA/.next/
 npm-debug.log*
 .DS_Store
 *.tmp

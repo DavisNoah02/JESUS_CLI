@@ -23,44 +23,6 @@ main { min-height: 100vh; overflow: hidden; }
 .floating-dock { position: fixed; top: 18px; left: 50%; z-index: 20; width: min(1180px, calc(100vw - 32px)); max-width: none; min-height: 62px; margin: 0; padding: 7px 9px 7px 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; translate: -50% 0; border: 1px solid color-mix(in srgb, var(--border) 70%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--card) 58%, transparent); box-shadow: 0 14px 40px rgba(0,0,0,.14); backdrop-filter: blur(18px) saturate(1.4); transition: background .25s, border-color .25s, box-shadow .25s; }
 .floating-dock.is-scrolled { background: color-mix(in srgb, var(--card) 84%, transparent); border-color: var(--border); box-shadow: 0 20px 55px rgba(0,0,0,.25); }
 .floating-dock.is-hidden { pointer-events: none; }
-.faq-launcher {
-  position: fixed;
-  z-index: 30;
-  right: 22px;
-  bottom: 22px;
-  min-height: 42px;
-  padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--foreground);
-  box-shadow: 0 12px 35px rgba(0,0,0,.22);
-  font: 12px "SFMono-Regular", Consolas, monospace;
-}
-.faq-backdrop {
-  position: fixed;
-  z-index: 60;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(3, 12, 22, .72);
-  backdrop-filter: blur(8px);
-}
-.faq-dialog {
-  width: min(520px, 100%);
-  padding: 24px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--card);
-  color: var(--foreground);
-  box-shadow: 0 24px 80px rgba(0,0,0,.38);
-}
-.faq-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.faq-heading button { border: 1px solid var(--border); border-radius: 7px; background: transparent; color: var(--foreground); padding: 7px 9px; }
-.faq-dialog h2 { margin: 18px 0 14px; font-size: 28px; line-height: 1.1; }
-.faq-dialog code { display: block; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--sky); overflow-wrap: anywhere; }
-.faq-dialog p { margin-top: 14px; color: var(--muted); line-height: 1.6; }
 .brand { display: inline-flex; align-items: center; gap: 9px; font: 700 15px "SFMono-Regular", Consolas, monospace; letter-spacing: -.04em; }
 .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; flex: 0 0 38px; color: var(--sky); border: 1px solid #28617d; background: linear-gradient(145deg, #153b59, #0b2439); border-radius: 13px; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 0 18px rgba(105,199,237,.13); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
 .dock-brand:hover .brand-mark { transform: rotate(-5deg) scale(1.06); border-color: var(--sky); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 0 24px rgba(105,199,237,.25); }
@@ -172,7 +134,7 @@ h1 em, h2 span { color: var(--muted); font-style: normal; }
   .features-grid { grid-template-columns: repeat(2, 1fr); }.facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
-  .floating-dock { top: 12px; left: 12px; right: 12px; width: auto; max-width: none; min-height: 56px; padding: 7px 8px 7px 10px; translate: none; border-radius: 16px; }
+  .floating-dock { top: 12px; left: 12px; right: 12px; width: auto; max-width: none; min-height: 56px; margin: 0; padding: 7px 8px 7px 10px; translate: none; border-radius: 16px; }
   .dock-brand { flex: 1; }.dock-brand .brand-mark { width: 36px; height: 36px; flex-basis: 36px; border-radius: 12px; }.dock-links, .dock-install { display: none; }.dock-actions { gap: 6px; }.dock-theme, .mobile-nav-toggle { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--foreground); }
   .mobile-nav-toggle:hover { border-color: var(--accent); color: var(--accent); }
   .mobile-nav-panel { position: absolute; top: calc(100% + 8px); right: 0; left: auto; width: min(218px, calc(100vw - 24px)); max-height: min(46vh, 300px); overflow-y: auto; display: block; padding: 6px; border: 1px solid var(--border); border-radius: 13px; background: color-mix(in srgb, var(--card) 96%, transparent); box-shadow: 0 14px 34px rgba(0,0,0,.24); backdrop-filter: blur(20px); }
@@ -183,11 +145,10 @@ h1 em, h2 span { color: var(--muted); font-style: normal; }
 @media (max-width: 600px) {
   html { scroll-padding-top: 78px; }
   .floating-dock, .section-wrap { padding-left: 12px; padding-right: 12px; }
-  .floating-dock { width: max-content; max-width: calc(100vw - 24px); min-height: 48px; padding: 4px 6px 4px 8px; gap: 5px; }
+  .floating-dock { left: 12px; right: 12px; width: auto; max-width: calc(100vw - 24px); min-height: 48px; margin: 0; padding: 4px 6px 4px 8px; gap: 5px; }
   .dock-brand-name, .dock-install { display: none; }
   .dock-brand { gap: 0; padding-right: 0; }
   .dock-brand .brand-mark { width: 24px; height: 24px; }
-  .dock-links { flex: 1; justify-content: center; min-width: 0; gap: 1px; padding: 2px; }
   .dock-item { padding: 6px 5px; font-size: 9px; white-space: nowrap; }
   .dock-theme { width: 28px; height: 28px; }
   h1 { font-size: 48px; }
