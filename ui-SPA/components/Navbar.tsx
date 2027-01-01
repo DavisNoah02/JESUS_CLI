@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { ArrowUpRight, Menu, Moon, Sun, Terminal, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useTheme } from "./ThemeProvider";
@@ -31,8 +31,10 @@ export function Navbar() {
   const [active, setActive] = useState("features");
   const [menuOpen, setMenuOpen] = useState(false);
   const { colorMode, toggleColorMode } = useTheme();
+  const reduceMotion = useReducedMotion();
   const previousScrollY = useRef(0);
   const scrollDelta = useRef(0);
+  const scrollThreshold = 8;
 
   useEffect(() => {
     const onScroll = () => {
@@ -43,8 +45,12 @@ export function Navbar() {
         setHidden(false);
         scrollDelta.current = 0;
       } else if (direction !== 0) {
-        setHidden(direction > 0);
-        scrollDelta.current = 0;
+        if (scrollDelta.current !== 0 && Math.sign(scrollDelta.current) !== Math.sign(direction)) scrollDelta.current = 0;
+        scrollDelta.current += direction;
+        if (Math.abs(scrollDelta.current) >= scrollThreshold) {
+          setHidden(scrollDelta.current > 0);
+          scrollDelta.current = 0;
+        }
       }
       previousScrollY.current = currentScrollY;
       const sections = items.filter((item) => item.href.startsWith("#")).map((item) => document.querySelector(item.href)).filter(Boolean) as Element[];
@@ -74,7 +80,7 @@ export function Navbar() {
   };
 
   const navHidden = hidden && !menuOpen;
-  return <motion.nav className={`floating-dock ${scrolled ? "is-scrolled" : ""} ${navHidden ? "is-hidden" : ""} ${menuOpen ? "is-menu-open" : ""}`} aria-label="Primary navigation" aria-hidden={navHidden} inert={navHidden} initial={{ opacity: 0, y: -20, scale: .96 }} animate={{ opacity: navHidden ? 0 : 1, y: navHidden ? -110 : 0, scale: navHidden ? .96 : 1 }} transition={{ duration: .3, ease: "easeOut" }}>
+  return <motion.nav className={`floating-dock ${scrolled ? "is-scrolled" : ""} ${navHidden ? "is-hidden" : ""} ${menuOpen ? "is-menu-open" : ""}`} aria-label="Primary navigation" aria-hidden={navHidden} inert={navHidden} initial={{ opacity: 0, y: -24, scale: .95 }} animate={{ opacity: navHidden ? 0 : 1, y: navHidden ? -140 : 0, scale: navHidden ? .94 : 1 }} transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 230, damping: 27, mass: .75, opacity: { duration: .22, ease: "easeOut" } }}>
     <a href="#top" className="dock-brand" aria-label="jesuschrist home"><span className="brand-mark"><Terminal size={16} /></span><span className="dock-brand-name">jesuschrist</span></a>
     <div className="dock-links">{items.map((item) => <DockItem key={item.label} label={item.label} href={item.href} active={active === item.href.slice(1)} onSelect={select} />)}</div>
     <div className="dock-actions"><a className="dock-install" href="https://www.npmjs.com/package/jesuschrist" target="_blank" rel="noreferrer">Install</a><button className="dock-theme" type="button" aria-label={`Switch to ${colorMode === "dark" ? "light" : "dark"} mode`} onClick={toggleColorMode}>{colorMode === "dark" ? <Sun size={16} /> : <Moon size={16} />}</button><button className="mobile-nav-toggle" type="button" aria-expanded={menuOpen} aria-controls="mobile-navigation" aria-label="Toggle navigation" onClick={() => setMenuOpen((current) => !current)}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button></div>
